@@ -439,6 +439,13 @@ paths:
           in: path
           required: true
           type: string
+        - name: locale
+          description: |-
+            The language of the reader, as a BCP 47 tag. The user gets the content in it, and the account gets that content.
+            Empty keeps the language of the last acquisition of the user, and the language of the item for a first one.
+          in: query
+          required: false
+          type: string
       tags:
         - MarketUserService
   /v1/market/items/{id}/delist:

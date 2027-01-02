@@ -1057,7 +1057,13 @@ export type MarketUserServiceAcquireMarketItemData = {
     path: {
         id: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The language of the reader, as a BCP 47 tag. The user gets the content in it, and the account gets that content.
+         * Empty keeps the language of the last acquisition of the user, and the language of the item for a first one.
+         */
+        locale?: string;
+    };
     url: '/v1/market/items/{id}/acquire';
 };
 

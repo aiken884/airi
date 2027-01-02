@@ -4,13 +4,14 @@ import { ref } from 'vue'
 import { marketSourceOf } from '../libs/market-items'
 import { useMarketItemUpdate } from './use-market-item-update'
 
-const { acquireMarketItem } = vi.hoisted(() => ({ acquireMarketItem: vi.fn(async (_itemId: string) => {}) }))
+const { acquireMarketItem } = vi.hoisted(() => ({ acquireMarketItem: vi.fn(async (_itemId: string, _locale: string) => {}) }))
 
 vi.mock('../libs/market-items', async importOriginal => ({
   ...await importOriginal<typeof import('../libs/market-items')>(),
   acquireMarketItem,
 }))
-vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }))
+// An English interface, so the update asks Cloud for the English card.
+vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (key: string) => key, locale: ref('en') }) }))
 vi.mock('vue-sonner', () => ({ toast: vi.fn() }))
 // A signed-in user for whom Cloud turned on `market-card-updates`.
 vi.mock('../stores/auth', () => ({ useAuthStore: () => ({ isAuthenticated: ref(true) }) }))
@@ -35,7 +36,7 @@ describe('useMarketItemUpdate', () => {
 
     await updates.confirmUpdate()
 
-    expect(acquireMarketItem).toHaveBeenCalledExactlyOnceWith(itemId)
+    expect(acquireMarketItem).toHaveBeenCalledExactlyOnceWith(itemId, 'en')
     expect(updates.pendingUpdate.value).toBeUndefined()
   })
 

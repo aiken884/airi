@@ -19,7 +19,7 @@ import { useFeatureFlagsStore } from '../stores/feature-flags'
  * A character asks first: `requestUpdate` holds the item, and only `confirmUpdate` replaces it.
  */
 export function useMarketItemUpdate() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const featureFlags = useFeatureFlagsStore()
   const { isAuthenticated } = storeToRefs(useAuthStore())
   /** The items whose update request runs, by market item id. */
@@ -39,7 +39,7 @@ export function useMarketItemUpdate() {
       return
     updating.value = [...updating.value, source.itemId]
     try {
-      await acquireMarketItem(source.itemId)
+      await acquireMarketItem(source.itemId, locale.value)
       toast(t('settings.pages.card.market.update_started'))
     }
     catch (error) {

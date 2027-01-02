@@ -47,12 +47,17 @@ export function marketTermKeys(terms: MarketTerms) {
  *
  * Use when:
  * - The user chose to update an item from the market that has a newer version.
+ *
+ * Expects:
+ * - `locale` is the interface language, for example `en`. Cloud writes the character card of that language when the
+ *   author wrote one, and the card in the language of the item otherwise.
  */
-export async function acquireMarketItem(itemId: string) {
+export async function acquireMarketItem(itemId: string, locale: string) {
   await marketUserServiceAcquireMarketItem({
     baseUrl: getCloudUrl(),
     fetch: authedFetch,
     path: { id: itemId },
+    query: { locale },
     throwOnError: true,
   })
 }
