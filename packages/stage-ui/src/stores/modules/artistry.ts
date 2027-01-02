@@ -19,6 +19,9 @@ defineProfileSetting('artistry', 'replicate-inference-steps', { syncGroup: 'prov
 defineProfileSetting('artistry', 'comfyui-active-workflow', { syncGroup: 'preferences' })
 defineProfileSetting('artistry', 'comfyui-saved-workflows', { syncGroup: 'preferences' })
 defineProfileSetting('artistry', 'provider-options', { syncGroup: 'providers' })
+// The desktop migration writes the earlier options file here, with the Replicate and Nano Banana keys. No store reads
+// it, but the account syncs it, so it must carry the secret mark on a device that has no row of it yet.
+defineProfileSetting('artistry', 'globals', { syncGroup: 'providers', secret: true })
 defineDeviceSetting('comfyui', 'server-url')
 
 export interface ResolvedArtistryConfig {

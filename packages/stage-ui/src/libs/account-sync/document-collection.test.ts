@@ -136,4 +136,64 @@ describe('createDocumentCollectionKind', () => {
     expect(states.states.get(`${RECIPES_FEED.name}/owner`)?.documents.providers).toEqual(providers)
     expect(states.states.get(`${RECIPES_FEED.name}/owner`)?.documents.preferences?.revision).toBe(1)
   })
+
+  it('neither sends, takes, nor removes a field that the device does not sync now, and keeps its sync state', async () => {
+    // The account has a name and a key. The device has a newer name, and a key of its own that it keeps back.
+    const remote: RemoteDocument = {
+      id: 'a',
+      revision: 2,
+      deletedAt: null,
+      fields: [{ key: '/name', revision: 1, value: 'old' }, { key: '/key', revision: 2, value: 'account-key' }],
+    }
+    const mirror = memoryMirror({ ready: true, documents: { a: remote } })
+    const states = memoryStates()
+    const keyState = { revision: 2, value: 'account-key' }
+    states.states.set(`${RECIPES_FEED.name}/owner`, { documents: { a: { revision: 2, fields: { '/name': { revision: 1, value: 'old' }, '/key': keyState } } } })
+    const fetch = vi.fn(async (_url: URL | RequestInfo, _init?: RequestInit) => new Response(JSON.stringify({
+      document: { ...remote, revision: 3, fields: [{ key: '/name', revision: 3, value: 'new' }, remote.fields[1]] },
+      conflicts: [],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    const { collection, local } = localCollection({ local: { a: { '/name': 'new' } } })
+    collection.isFieldSynced = (_documentId, fieldKey) => fieldKey !== '/key'
+    const kind = createDocumentCollectionKind({ collection, mirror, states, serverUrl: 'https://example.com', fetch, onChanged: vi.fn() })
+
+    await kind.push(context)
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+    const body = JSON.parse(String(fetch.mock.calls[0][1]?.body)) as { fields: Array<{ key: string }> }
+    expect(body.fields.map(field => field.key)).toEqual(['/name'])
+    // The local document never took the key of the account.
+    expect(local.a).toEqual({ '/name': 'new' })
+    expect(states.states.get(`${RECIPES_FEED.name}/owner`)?.documents.a?.fields['/key']).toEqual(keyState)
+  })
+
+  it('stops a run whose field policy changes while it reads the account, and keeps the sync state', async () => {
+    const remote: RemoteDocument = {
+      id: 'a',
+      revision: 2,
+      deletedAt: null,
+      fields: [{ key: '/name', revision: 1, value: 'old' }, { key: '/key', revision: 2, value: 'account-key' }],
+    }
+    const mirror = memoryMirror({ ready: true, documents: { a: remote } })
+    const states = memoryStates()
+    const stored = { documents: { a: { revision: 2, fields: { '/name': { revision: 1, value: 'old' }, '/key': { revision: 2, value: 'account-key' } } } } }
+    states.states.set(`${RECIPES_FEED.name}/owner`, structuredClone(stored))
+    const fetch = vi.fn()
+    let keysSync = true
+    const { collection } = localCollection({ local: { a: { '/name': 'new', '/key': 'local-key' } } })
+    collection.isFieldSynced = (_documentId, fieldKey) => keysSync || fieldKey !== '/key'
+    collection.fieldPolicy = () => String(keysSync)
+    // The user turns the key switch off while the run reads the mirror.
+    const get = mirror.get
+    mirror.get = async (...args: Parameters<typeof get>) => {
+      keysSync = false
+      return await get(...args)
+    }
+    const kind = createDocumentCollectionKind({ collection, mirror, states, serverUrl: 'https://example.com', fetch, onChanged: vi.fn() })
+
+    await kind.push(context)
+
+    expect(fetch).not.toHaveBeenCalled()
+    expect(states.states.get(`${RECIPES_FEED.name}/owner`)).toEqual(stored)
+  })
 })

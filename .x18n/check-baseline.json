@@ -3,6 +3,27 @@
     {
       "path": ".",
       "code": "unused-key",
+      "key": "settings.dialogs.onboarding.description",
+      "message": "\"settings.dialogs.onboarding.description\" is not used.",
+      "count": 1
+    },
+    {
+      "path": ".",
+      "code": "unused-key",
+      "key": "settings.dialogs.onboarding.setupWithoutSigningIn",
+      "message": "\"settings.dialogs.onboarding.setupWithoutSigningIn\" is not used.",
+      "count": 1
+    },
+    {
+      "path": ".",
+      "code": "unused-key",
+      "key": "settings.dialogs.onboarding.title",
+      "message": "\"settings.dialogs.onboarding.title\" is not used.",
+      "count": 1
+    },
+    {
+      "path": ".",
+      "code": "unused-key",
       "key": "settings.pages.account.viewCapacitor",
       "message": "\"settings.pages.account.viewCapacitor\" is not used.",
       "count": 1
